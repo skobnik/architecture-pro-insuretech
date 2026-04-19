@@ -1,0 +1,122 @@
+# GraphQL схема для сервиса client-info
+# Заменяет REST API с множеством отдельных ресурсов на единый гибкий запрос
+
+"""
+Клиент - основная сущность, содержащая информацию о страхователе
+"""
+type Client {
+  id: ID!
+  name: String!
+  age: Int!
+  documents: [Document!]!
+  relatives: [Relative!]!
+}
+
+"""
+Документ клиента (паспорт, водительское удостоверение и т.д.)
+"""
+type Document {
+  id: ID!
+  type: String!
+  number: String!
+  issueDate: String!
+  expiryDate: String!
+}
+
+"""
+Родственник клиента (для указания выгодоприобретателей и т.д.)
+"""
+type Relative {
+  id: ID!
+  relationType: String!
+  name: String!
+  age: Int!
+}
+
+"""
+Query root - все операции чтения
+Эквивалент GET запросов REST API:
+- GET /clients/{id}
+- GET /clients/{id}/documents
+- GET /clients/{id}/relatives
+"""
+type Query {
+  """
+  Получить клиента по ID.
+  Позволяет запросить только нужные поля и связанные сущности.
+  
+  Эквивалент: GET /clients/{id}
+  
+  Пример запроса:
+  {
+    client(id: "123") {
+      id
+      name
+      age
+      documents {
+        type
+        number
+      }
+    }
+  }
+  """
+  client(id: ID!): Client
+  
+  """
+  Получить список документов клиента.
+  Можно использовать вместо client { documents } если нужны только документы.
+  
+  Эквивалент: GET /clients/{id}/documents
+  """
+  clientDocuments(id: ID!): [Document!]!
+  
+  """
+  Получить список родственников клиента.
+  Можно использовать вместо client { relatives } если нужны только родственники.
+  
+  Эквивалент: GET /clients/{id}/relatives
+  """
+  clientRelatives(id: ID!): [Relative!]!
+}
+
+"""
+Mutation root - операции изменения данных (если потребуются в будущем)
+На основе REST API можно расширить для POST/PUT/DELETE операций
+"""
+type Mutation {
+  """
+  Обновить информацию о клиенте
+  """
+  updateClient(id: ID!, input: ClientInput!): Client
+  
+  """
+  Добавить документ клиенту
+  """
+  addDocument(clientId: ID!, input: DocumentInput!): Document
+  
+  """
+  Добавить родственника клиенту
+  """
+  addRelative(clientId: ID!, input: RelativeInput!): Relative
+}
+
+"""
+Input types для mutation операций
+"""
+input ClientInput {
+  name: String
+  age: Int
+}
+
+input DocumentInput {
+  type: String!
+  number: String!
+  issueDate: String!
+  expiryDate: String!
+}
+
+input RelativeInput {
+  relationType: String!
+  name: String!
+  age: Int!
+}
